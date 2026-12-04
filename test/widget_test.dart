@@ -1,8 +1,68 @@
 import 'package:dart_model_convert/main.dart';
+import 'package:dart_model_convert/src/code_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('line numbers follow wrapping, scrolling, and edits', (
+    tester,
+  ) async {
+    final controller = TextEditingController(
+      text:
+          'first\n${List.filled(12, 'word').join(' ')}\n\n'
+          '${List.filled(25, 'more').join('\n')}',
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 250,
+            height: 340,
+            child: CodeEditor(controller: controller, hintText: 'JSON'),
+          ),
+        ),
+      ),
+    );
+
+    final gutter = find.descendant(
+      of: find.byType(CodeEditor),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter != null,
+      ),
+    );
+    List<double> labelPositions() {
+      final canvas = TestRecordingCanvas();
+      tester
+          .widget<CustomPaint>(gutter)
+          .painter!
+          .paint(canvas, tester.getSize(gutter));
+      return [
+        for (final call in canvas.invocations)
+          if (call.invocation.memberName == #drawParagraph)
+            (call.invocation.positionalArguments[1] as Offset).dy,
+      ];
+    }
+
+    final initial = labelPositions();
+    expect(initial.length, greaterThanOrEqualTo(4));
+    final lineHeight = initial[1] - initial[0];
+    expect(initial[2] - initial[1], greaterThan(2 * lineHeight));
+    expect(initial[3] - initial[2], closeTo(lineHeight, 1));
+
+    final scroll = tester
+        .widget<TextField>(find.byType(TextField))
+        .scrollController!;
+    expect(scroll.position.maxScrollExtent, greaterThan(10));
+    scroll.jumpTo(10);
+    await tester.pump();
+    expect(labelPositions().first, closeTo(initial.first - 10, 1));
+
+    controller.clear();
+    await tester.pump();
+    expect(labelPositions(), hasLength(1));
+  });
+
   testWidgets('loads the converter and generates the example', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;

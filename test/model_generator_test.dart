@@ -5,6 +5,36 @@ void main() {
   group('DartModelGenerator', () {
     final generator = DartModelGenerator();
 
+    test('declares both constructors before fields in every model', () {
+      final code = generator
+          .generate(
+            json: {
+              'data': {'name': 'Ada'},
+              'count': 1,
+              'status': true,
+            },
+            rootClassName: 'Response',
+          )
+          .code;
+
+      expect(
+        code,
+        matches(
+          RegExp(
+            r'class Response \{\n  Response\(\{[\s\S]*?\n  factory Response\.fromJson[\s\S]*?\n  final Data data;',
+          ),
+        ),
+      );
+      expect(
+        code,
+        matches(
+          RegExp(
+            r'class Data \{\n  Data\(\{required this\.name\}\);\n\n  factory Data\.fromJson[\s\S]*?\n  final String name;',
+          ),
+        ),
+      );
+    });
+
     test('emits only helpers used by inferred fields, including lists', () {
       final cases = <String, Object?>{
         '_string': 'hello',

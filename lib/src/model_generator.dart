@@ -181,12 +181,6 @@ class DartModelGenerator {
   String _renderClass(String name, _Shape shape, {required bool isRoot}) {
     final fields = shape.properties.entries.toList();
     final buffer = StringBuffer()..writeln('class $name {');
-    for (final field in fields) {
-      buffer.writeln(
-        '  final ${_dartType(field.value, name, field.key, isRoot)} ${_fieldName(field.key)};',
-      );
-    }
-    if (fields.isNotEmpty) buffer.writeln();
     if (fields.isEmpty) {
       buffer.writeln('  $name();');
     } else if (fields.length <= 2) {
@@ -211,8 +205,14 @@ class DartModelGenerator {
     }
     buffer
       ..writeln('    );')
-      ..writeln('  }')
-      ..writeln('}');
+      ..writeln('  }');
+    if (fields.isNotEmpty) buffer.writeln();
+    for (final field in fields) {
+      buffer.writeln(
+        '  final ${_dartType(field.value, name, field.key, isRoot)} ${_fieldName(field.key)};',
+      );
+    }
+    buffer.writeln('}');
     return buffer.toString().trimRight();
   }
 
