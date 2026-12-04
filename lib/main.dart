@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'src/code_editor.dart';
 import 'src/model_generator.dart';
 import 'src/json_text_controller.dart';
 import 'src/dart_text_controller.dart';
@@ -234,30 +235,12 @@ class _ConverterPageState extends State<ConverterPage> {
         children: [
           inputFooter(),
           Expanded(
-            child: ColoredBox(
-              color: const Color(0xFF18211D),
-              child: TextField(
-                controller: jsonController,
-                onChanged: (_) {
-                  if (liveConvert) convert();
-                },
-                expands: true,
-                maxLines: null,
-                minLines: null,
-                keyboardType: TextInputType.multiline,
-                textAlignVertical: TextAlignVertical.top,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 13,
-                  height: 1.55,
-                  color: Color(0xFFE9F1ED),
-                ),
-                decoration: const InputDecoration(
-                  hintStyle: TextStyle(color: Color(0xFF819087)),
-                  hintText: 'Paste a JSON object or array here…',
-                  contentPadding: EdgeInsets.all(18),
-                ),
-              ),
+            child: CodeEditor(
+              controller: jsonController,
+              hintText: 'Paste a JSON object or array here…',
+              onChanged: (_) {
+                if (liveConvert) convert();
+              },
             ),
           ),
           if (error != null) errorBanner(),
@@ -399,27 +382,10 @@ class _ConverterPageState extends State<ConverterPage> {
       child: Column(
         children: [
           Expanded(
-            child: Container(
-              color: const Color(0xFF18211D),
-              child: TextField(
-                controller: outputController,
-                readOnly: true,
-                expands: true,
-                maxLines: null,
-                minLines: null,
-                textAlignVertical: TextAlignVertical.top,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 13,
-                  height: 1.55,
-                  color: Color(0xFFE9F1ED),
-                ),
-                decoration: const InputDecoration(
-                  hintText: 'Your Dart classes will appear here.',
-                  hintStyle: TextStyle(color: Color(0xFF819087)),
-                  contentPadding: EdgeInsets.all(18),
-                ),
-              ),
+            child: CodeEditor(
+              controller: outputController,
+              hintText: 'Your Dart classes will appear here.',
+              readOnly: true,
             ),
           ),
           Container(
